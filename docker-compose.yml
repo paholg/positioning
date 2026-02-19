@@ -1,0 +1,23 @@
+services:
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_DATABASE: positioning_test
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - /tmp/positioning/mysql:/var/run/mysqld
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ""
+      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_DB: positioning_test
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - /tmp/positioning/postgres:/var/run/postgresql
+
+volumes:
+  mysql_data:
+  postgres_data:

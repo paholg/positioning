@@ -1,23 +1,17 @@
 sqlite:
   adapter: sqlite3
-  database: db/test.sqlite3
+  database: /tmp/positioning/test.sqlite3
   pool: 20
   timeout: 5000
 
 mysql:
   adapter: mysql2
   database: positioning_test
-  pool: 5
-  timeout: 5000
   username: root
-  password:
+  socket: /tmp/positioning/mysql/mysqld.sock
 
 postgresql:
   adapter: postgresql
   database: positioning_test
-  pool: 5
-  timeout: 5000
-  host: localhost
   username: postgres
-  password:
-  min_messages: ERROR
+  host: /tmp/positioning/postgres

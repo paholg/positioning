@@ -112,4 +112,15 @@ ActiveRecord::Migration.suppress_messages do
 end
 
 # Uncomment the following line to enable SQL logging
-# ActiveRecord::Base.logger = ActiveSupport::Logger.new($stdout)
+if ENV["LOG"] == "1"
+  $thread_id_counter = 0
+  $thread_id_mutex = Mutex.new
+  $thread_colors = [31, 32, 33, 34, 35, 36, 91, 92, 93, 94, 95, 96]
+  ActiveRecord::Base.logger = ActiveSupport::Logger.new($stdout).tap do |logger|
+    logger.formatter = proc do |severity, timestamp, progname, msg|
+      thread_id = Thread.current[:log_id] ||= $thread_id_mutex.synchronize { $thread_id_counter += 1 }
+      color = $thread_colors[(thread_id - 1) % $thread_colors.length]
+      "\e[#{color}m[Thread #{thread_id}] #{msg}\e[0m\n"
+    end
+  end
+end
