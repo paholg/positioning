@@ -1687,3 +1687,57 @@ class TestSTIPositioning < Minitest::Test
     end
   end
 end
+
+class TestDeadlocks < Minitest::Test
+  def setup
+    ActiveRecord::Base.connection_handler.clear_all_connections!
+  end
+
+  def teardown
+    List.destroy_all
+  end
+
+  def test_deadlock_on_create
+    num_threads = 2
+    num_records = 1
+
+    threads = num_threads.times.map do |i|
+      Thread.new do
+        num_records.times do
+          ActiveRecord::Base.connection_pool.with_connection do
+            list = List.build(name: "List #{i}")
+            list.items.build
+            list.save!
+          end
+        end
+      end
+    end
+    threads.each(&:join)
+  end
+
+  def test_deadlock_on_update
+    num_threads = 10
+    num_records = 1
+
+    lists = num_threads.times.map do |i|
+      num_records.times.map do |j|
+        list = List.create!(name: "List (#{i},#{j})")
+        list.items.create!
+        list.items.create!
+        list.items.create!
+        list
+      end
+    end
+
+    threads = lists.map do |list_array|
+      Thread.new do
+        list_array.each do |list|
+          ActiveRecord::Base.connection_pool.with_connection do
+            list.items.second.update!(position: :last)
+          end
+        end
+      end
+    end
+    threads.each(&:join)
+  end
+end
